@@ -1,0 +1,17 @@
+{% load site_tags %}
+<article class="project-card card--hover">
+  <div class="project-card__media">
+    {% if project.cover %}
+      <img src="{{ project.cover.thumb_url }}" alt="" width="800" height="450" loading="lazy" decoding="async">
+    {% else %}
+      <span class="project-card__placeholder" aria-hidden="true">{% icon 'layers' %}</span>
+    {% endif %}
+  </div>
+  <div class="project-card__body">
+    <p class="kicker">{{ project.category|default:"Project" }}</p>
+    <h3 class="project-card__title"><a href="{{ project.get_absolute_url }}">{{ project.title }}</a> {% include "portfolio/partials/sample_badge.html" with item=project %}</h3>
+    <p class="project-card__summary">{{ project.summary }}</p>
+    {% include "portfolio/partials/tags.html" with technologies=project.technologies.all %}
+    {% include "portfolio/partials/project_links.html" %}
+  </div>
+</article>

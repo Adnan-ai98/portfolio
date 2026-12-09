@@ -1,0 +1,18 @@
+# Python 3.11+ (tested on 3.13). Django 5.2 is an LTS release (supported to April 2028).
+Django>=5.2,<5.3
+
+# Login throttling / lockout for the dashboard
+django-axes>=8.0,<10
+
+# Serves hashed, compressed static files in production
+whitenoise>=6.9,<7
+
+# Image validation / processing for uploads
+Pillow>=11.0,<14
+
+# Loads settings from a local .env file
+python-dotenv>=1.0,<2
+
+# Safe formatted text: limited Markdown rendered to HTML, then sanitised
+Markdown>=3.7,<4
+nh3>=0.2.20,<0.4

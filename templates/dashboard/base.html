@@ -1,0 +1,106 @@
+{% load static site_tags dashboard_tags %}<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} · Portfolio CMS</title>
+  <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/themes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/media-preview.js' %}" defer></script>
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+  <script src="{% static 'js/rich-editor.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dash"{% if request.user.is_staff %} data-preview-url="{% url 'dashboard:markdown_preview' %}" data-image-upload-url="{% url 'dashboard:inline_image_upload' %}"{% endif %}>
+<a class="skip-link" href="#main">Skip to content</a>
+{% block layout %}
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <div class="dash-sidebar__head">
+        <a class="dash-brand" href="{% url 'dashboard:overview' %}">
+          <span class="dash-brand__mark">{{ profile.logo_text|default:"CMS" }}</span>
+          <span>Portfolio CMS</span>
+        </a>
+      </div>
+      <details class="dash-nav-toggle" data-dash-nav open>
+        <summary>{% icon 'menu' %} Menu</summary>
+        <nav class="dash-nav" aria-label="Dashboard">
+          {% url 'dashboard:overview' as u_overview %}
+          <ul>
+            <li><a href="{{ u_overview }}" {% if request.path == u_overview %}aria-current="page"{% endif %}>{% icon 'grid' %} Overview</a></li>
+          </ul>
+          <p class="dash-nav__group">Content</p>
+          <ul>
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:profile" label="Profile" icon_name="user" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:about" label="About" icon_name="file-text" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:experience_list" label="Experience" icon_name="briefcase" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:project_list" label="Projects" icon_name="layers" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:skills" label="Skills" icon_name="cpu" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:education_list" label="Education" icon_name="book-open" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:certification_list" label="Certifications" icon_name="award" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:sociallink_list" label="Social links" icon_name="share-2" %}
+          </ul>
+          <p class="dash-nav__group">Site</p>
+          <ul>
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:sections" label="Sections" icon_name="list" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:appearance" label="Appearance" icon_name="droplet" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:seo" label="SEO & sharing" icon_name="search" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:settings" label="Settings" icon_name="settings" %}
+          </ul>
+          <p class="dash-nav__group">Files &amp; inbox</p>
+          <ul>
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:media_list" label="Media library" icon_name="image" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:resume" label="Resume" icon_name="file" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:message_list" label="Messages" icon_name="inbox" badge=unread_message_count %}
+          </ul>
+          <p class="dash-nav__group">System</p>
+          <ul>
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:backup" label="Backup" icon_name="database" %}
+            {% include "dashboard/partials/nav_link.html" with url_name="dashboard:password_change" label="Password" icon_name="key" %}
+          </ul>
+        </nav>
+      </details>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          {% block breadcrumbs %}
+            <a href="{% url 'dashboard:overview' %}">Dashboard</a>
+            {% if page_title and page_title != "Overview" %}<span aria-hidden="true">/</span> <span aria-current="page">{{ page_title }}</span>{% endif %}
+          {% endblock %}
+        </nav>
+        <div class="dash-topbar__user">
+          <a class="btn btn--ghost btn--sm" href="{% url 'portfolio:home' %}" target="_blank" rel="noopener">{% icon 'external-link' %} View site</a>
+          <span class="dash-topbar__name">{% icon 'user' %} {{ request.user.get_username }}</span>
+          <form method="post" action="{% url 'dashboard:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--ghost btn--sm">{% icon 'log-out' %} Log out</button>
+          </form>
+        </div>
+      </header>
+
+      <main id="main" class="dash-content" tabindex="-1">
+        {% if messages %}
+          <ul class="messages" role="status" aria-live="polite">
+            {% for message in messages %}
+              <li class="message message--{{ message.tags|default:'info' }}">
+                {% if message.tags == "error" %}{% icon 'alert-circle' %}{% elif message.tags == "warning" %}{% icon 'alert-triangle' %}{% else %}{% icon 'check-circle' %}{% endif %}
+                <span>{{ message }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% endblock %}
+{% block extra_body %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "dashboard/partials/page_header.html" with title=page_title description=page_description %}
+{% block before_form %}{% endblock %}
+<form method="post" enctype="multipart/form-data" class="cms-form" novalidate data-upload-progress>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_fields.html" %}
+  <div class="form-footer">
+    <button class="btn btn--primary" type="submit">{% icon 'check' %} Save changes</button>
+    <a class="btn btn--ghost" href="{% url 'portfolio:home' %}" target="_blank" rel="noopener">{% icon 'external-link' %} View site</a>
+    {% include "dashboard/partials/upload_progress.html" %}
+  </div>
+</form>
+{% block after_form %}{% endblock %}
+{% endblock %}

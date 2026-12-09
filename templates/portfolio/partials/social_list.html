@@ -1,0 +1,12 @@
+{% load site_tags %}{% if links %}
+<ul class="{{ list_class|default:'social-list' }}">
+  {% for link in links %}
+    {% if not hero_only or link.show_in_hero %}
+    <li>
+      <a class="icon-button" href="{{ link.url }}"{% if link.is_external %} target="_blank" rel="noopener noreferrer me"{% endif %} aria-label="{{ link.display_label }}" title="{{ link.display_label }}">
+        {% if link.icon %}{% icon link.icon %}{% else %}{% icon link.platform|social_icon %}{% endif %}
+      </a>
+    </li>
+    {% endif %}
+  {% endfor %}
+</ul>{% endif %}

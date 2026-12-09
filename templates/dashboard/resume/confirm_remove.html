@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+<div class="card confirm-card">
+  <span class="confirm-card__icon" aria-hidden="true">{% icon 'trash-2' %}</span>
+  <h1>Remove resume?</h1>
+  <p>The file <strong>{{ site_settings.resume_original_name|default:"resume.pdf" }}</strong> will be deleted and the download button hidden.</p>
+  <form method="post" class="btn-row">
+    {% csrf_token %}
+    <button class="btn btn--danger-solid" type="submit">Yes, remove it</button>
+    <a class="btn btn--ghost" href="{% url 'dashboard:resume' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

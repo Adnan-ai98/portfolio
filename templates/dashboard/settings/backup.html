@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "dashboard/partials/page_header.html" with title="Database backup" description="Download a consistent copy of your SQLite database. The live database is never changed by this." %}
+
+<div class="two-col">
+  <section class="card" aria-labelledby="download-title">
+    <h2 class="card-title" id="download-title">Download backup</h2>
+    <p>The backup contains all text content, settings and contact messages: {{ stats.projects_total }} projects, {{ stats.experience }} experience entries, {{ stats.skills }} skills and {{ stats.messages_total }} messages.</p>
+    <p class="notice notice--warning">{% icon 'alert-triangle' %} Uploaded files (images, videos, resume) live in the <code>media/</code> folder and are <strong>not</strong> inside the database backup. Back up that folder too — see the steps on the right.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn--primary" type="submit">{% icon 'download' %} Download database backup (.sqlite3)</button>
+    </form>
+    <p class="help">Contains private data (messages, account password hashes). Store it somewhere safe.</p>
+  </section>
+
+  <section class="card prose-dash" aria-labelledby="restore-title">
+    <h2 class="card-title" id="restore-title">Full backup &amp; restore</h2>
+    <h3>Back up</h3>
+    <ol>
+      <li>Download the database backup here.</li>
+      <li>Copy the whole <code>media/</code> folder from the project (currently {{ stats.media_count }} library files, {{ stats.media_bytes|filesizeformat }}, plus the resume).</li>
+      <li>Keep both together, e.g. in a dated folder.</li>
+    </ol>
+    <h3>Restore</h3>
+    <ol>
+      <li>Stop the server (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</li>
+      <li>Rename the backup to <code>db.sqlite3</code> and replace the project's <code>db.sqlite3</code>. Delete any <code>db.sqlite3-wal</code> and <code>db.sqlite3-shm</code> files next to it.</li>
+      <li>Replace the <code>media/</code> folder with your backed-up copy.</li>
+      <li>Run <code>python manage.py migrate</code>, then start the server again.</li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

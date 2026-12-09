@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "dashboard/partials/page_header.html" with title="Resume" description="Upload a PDF resume. Visitors download it from the sidebar, mobile menu and contact section." %}
+
+<div class="two-col">
+  <section class="card" aria-labelledby="current-title">
+    <h2 class="card-title" id="current-title">Current resume</h2>
+    {% if site_settings.has_resume %}
+      <div class="file-row">
+        <span class="file-row__icon" aria-hidden="true">{% icon 'file-text' %}</span>
+        <div>
+          <p class="file-row__name">{{ site_settings.resume_original_name|default:"resume.pdf" }}</p>
+          <p class="muted">{{ site_settings.resume_size|filesizeformat }} · uploaded {{ site_settings.resume_uploaded_at|date:"j M Y, H:i" }}</p>
+        </div>
+      </div>
+      <div class="btn-row btn-row--tight">
+        <a class="btn btn--outline btn--sm" href="{% url 'core:resume' %}?view=1" target="_blank" rel="noopener">{% icon 'eye' %} Open</a>
+        <a class="btn btn--ghost btn--sm" href="{% url 'core:resume' %}">{% icon 'download' %} Download (as visitors do)</a>
+        <a class="btn btn--ghost btn--sm btn--danger" href="{% url 'dashboard:resume_remove' %}">{% icon 'trash-2' %} Remove</a>
+      </div>
+      <form method="post" class="inline-form" novalidate>
+        {% csrf_token %}
+        <label class="switch switch--inline" for="{{ visibility_form.show_resume.id_for_label }}">{{ visibility_form.show_resume }}<span class="switch__track" aria-hidden="true"></span><span class="switch__label">Show the download button publicly</span></label>
+        <button class="btn btn--ghost btn--sm" type="submit" name="visibility" value="1">Save</button>
+      </form>
+      {% if not site_settings.show_resume %}<p class="notice notice--warning">{% icon 'eye-off' %} The resume is uploaded but hidden from visitors.</p>{% endif %}
+    {% else %}
+      <p class="muted">No resume uploaded. The download button stays hidden until you add one — visitors never see a broken link.</p>
+    {% endif %}
+  </section>
+
+  <form method="post" enctype="multipart/form-data" class="card" novalidate data-upload-progress>
+    {% csrf_token %}
+    <h2 class="card-title">{% if site_settings.has_resume %}Replace resume{% else %}Upload resume{% endif %}</h2>
+    {% for field in form %}{% include "dashboard/partials/field.html" %}{% endfor %}
+    <p class="help">PDF only, up to the configured size limit. The previous file is replaced.</p>
+    <div class="form-footer">
+      <button class="btn btn--primary" type="submit" name="upload" value="1">{% icon 'upload' %} Upload PDF</button>
+      {% include "dashboard/partials/upload_progress.html" %}
+    </div>
+  </form>
+</div>
+{% endblock %}

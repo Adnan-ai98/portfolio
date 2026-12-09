@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block breadcrumbs %}
+  <a href="{% url 'dashboard:overview' %}">Dashboard</a> <span aria-hidden="true">/</span>
+  <a href="{% url 'dashboard:message_list' %}">Messages</a> <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ message_obj.subject|truncatechars:40 }}</span>
+{% endblock %}
+
+{% block content %}
+<article class="card message-detail">
+  <header class="message-detail__head">
+    <div>
+      <h1>{{ message_obj.subject }}</h1>
+      <p class="muted">From <strong>{{ message_obj.name }}</strong> &lt;<a href="mailto:{{ message_obj.email }}">{{ message_obj.email }}</a>&gt; · {{ message_obj.created_at|date:"l j F Y, H:i" }}</p>
+    </div>
+  </header>
+  <div class="message-detail__body">{{ message_obj.message|linebreaks }}</div>
+  <footer class="btn-row">
+    <a class="btn btn--primary" href="mailto:{{ message_obj.email }}?subject={{ 'Re: '|add:message_obj.subject|urlencode }}">{% icon 'send' %} Reply by email</a>
+    <form method="post" action="{% url 'dashboard:message_toggle_read' message_obj.pk %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'dashboard:message_list' %}">
+      <button class="btn btn--outline" type="submit">{% icon 'mail' %} Mark as unread</button>
+    </form>
+    <a class="btn btn--ghost btn--danger" href="{% url 'dashboard:message_delete' message_obj.pk %}">{% icon 'trash-2' %} Delete</a>
+    <a class="btn btn--ghost" href="{% url 'dashboard:message_list' %}">Back to messages</a>
+  </footer>
+  <p class="help">
+    {% if message_obj.notification_status == "sent" %}<span class="badge badge--success">{{ message_obj.get_notification_status_display }}</span>
+    {% elif message_obj.notification_status == "failed" %}<span class="badge badge--danger">{{ message_obj.get_notification_status_display }}</span> The message is safely stored here. Reason: {{ message_obj.notification_error }} — check the email settings in <a href="{% url 'dashboard:settings' %}#email-status">Settings</a>.
+    {% else %}<span class="badge badge--muted">{{ message_obj.get_notification_status_display }}</span>{% endif %}
+    {% if message_obj.ip_address %} · Sent from IP {{ message_obj.ip_address }}{% endif %}
+  </p>
+</article>
+{% endblock %}

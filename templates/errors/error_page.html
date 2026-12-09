@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block title %}{{ error_title }} · {{ profile.full_name }}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="error-page" aria-labelledby="error-title">
+  <p class="kicker">Error {{ error_code }}</p>
+  <h1 id="error-title">{{ error_title }}</h1>
+  <p class="lead">{{ error_message }}</p>
+  <div class="btn-row">
+    <a class="btn btn--primary" href="{% url 'portfolio:home' %}">{% icon 'arrow-left' %} Back to the homepage</a>
+    {% if show_projects_link %}<a class="btn btn--outline" href="{% url 'portfolio:home' %}#projects">See projects</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

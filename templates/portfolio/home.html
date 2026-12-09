@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ person_json_ld|json_ld }}</script>
+{% endblock %}
+
+{% block content %}
+  {% for section in sections %}
+    {% with "portfolio/sections/"|add:section.key|add:".html" as section_template %}
+      {% include section_template %}
+    {% endwith %}
+  {% endfor %}
+{% endblock %}

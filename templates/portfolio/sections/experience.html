@@ -1,0 +1,26 @@
+{% load site_tags %}
+<section class="section" id="experience" aria-labelledby="experience-title" data-section="experience">
+  {% include "portfolio/partials/section_head.html" %}
+  <ol class="timeline">
+    {% for exp in experiences %}
+      <li class="timeline__item reveal">
+        {% date_range exp.start_date exp.end_date exp.is_current as dates %}
+        <p class="timeline__meta">{% if dates %}{{ dates }}{% else %}{{ exp.status_label }}{% endif %}</p>
+        <article class="card card--hover">
+          <h3 class="card__title">
+            {{ exp.role }}
+            <span class="card__title-sep" aria-hidden="true">·</span>
+            {% if exp.company_url %}<a href="{{ exp.company_url }}" target="_blank" rel="noopener noreferrer">{{ exp.company }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% else %}<span class="accent">{{ exp.company }}</span>{% endif %}
+          </h3>
+          <p class="card__meta">
+            {{ exp.get_employment_type_display }}{% if exp.location %} · {{ exp.location }}{% endif %}
+            {% if exp.is_current %}<span class="pill pill--accent">Current</span>{% endif %}
+            {% include "portfolio/partials/sample_badge.html" with item=exp %}
+          </p>
+          {% if exp.description %}<div class="prose prose--sm" data-collapsible>{{ exp.description|markdown }}</div>{% endif %}
+          {% include "portfolio/partials/tags.html" with technologies=exp.technologies.all %}
+        </article>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

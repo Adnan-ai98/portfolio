@@ -1,0 +1,61 @@
+{% extends "dashboard/simple_form.html" %}
+{% load site_tags %}
+
+{% block after_form %}
+<section class="card" id="email-status" aria-labelledby="email-title">
+  <h2 class="card-title" id="email-title">Email notification status</h2>
+  {% if notify_recipient %}
+    <p>New messages are emailed to <strong>{{ notify_recipient }}</strong>{% if not site.contact_notify_email and env_recipient %} (from the <code>CONTACT_NOTIFY_EMAIL</code> environment variable){% endif %}.</p>
+  {% else %}
+    <p class="notice notice--warning">{% icon 'alert-triangle' %} No notification email is set, so messages are only stored in <a href="{% url 'dashboard:message_list' %}">Messages</a>. Add one above and save.</p>
+  {% endif %}
+
+  <dl class="kv">
+    <div><dt>Delivery method</dt><dd>
+      {% if email_config.mode == "smtp" %}SMTP{% elif email_config.mode == "console" %}Not configured — printed to the server terminal{% else %}{{ email_config.backend }}{% endif %}
+    </dd></div>
+    {% if email_config.mode == "smtp" %}
+      <div><dt>SMTP server</dt><dd>{{ email_config.host }}:{{ email_config.port }} ({{ email_config.security }})</dd></div>
+      <div><dt>SMTP username</dt><dd>{{ email_config.username|default:"— not set —" }}</dd></div>
+      <div><dt>SMTP password</dt><dd>{% if email_config.password_set %}Set (hidden){% else %}— not set —{% endif %}</dd></div>
+    {% endif %}
+    <div><dt>Sent from</dt><dd>{{ email_config.from_email }}</dd></div>
+  </dl>
+  {% if email_config.mode == "smtp" and not email_config.ready %}
+    <p class="notice notice--warning">{% icon 'alert-triangle' %} SMTP is selected but the username or password is missing.</p>
+  {% endif %}
+  <p class="help">SMTP details come from environment variables (<code>.env</code> locally, your host's settings in production) and are never stored in the database or shown here. See README → “Email notifications (Gmail)”.</p>
+  <form method="post" action="{% url 'dashboard:send_test_email' %}">
+    {% csrf_token %}
+    <button class="btn btn--outline" type="submit"{% if not notify_recipient %} disabled{% endif %}>{% icon 'send' %} Send a test email</button>
+  </form>
+</section>
+
+<section class="card" id="sample-content" aria-labelledby="sample-title">
+  <h2 class="card-title" id="sample-title">Sample content</h2>
+  <p>Starter content helps the site look complete while you add your own. Sample items are labelled in the dashboard{% if site.show_sample_badges %} and on the public site{% endif %}. Editing and saving an item makes it yours.</p>
+  <ul class="kv kv--inline">
+    <li><strong>{{ sample_counts.projects }}</strong> projects</li>
+    <li><strong>{{ sample_counts.experience }}</strong> experience entries</li>
+    <li><strong>{{ sample_counts.skills }}</strong> skills</li>
+    <li><strong>{{ sample_counts.achievements }}</strong> achievements</li>
+    <li><strong>{{ sample_counts.media }}</strong> sample images</li>
+  </ul>
+  <div class="btn-row">
+    <form method="post" action="{% url 'dashboard:sample_content' 'load' %}">{% csrf_token %}
+      <button class="btn btn--outline" type="submit">{% icon 'download' %} Load starter content</button>
+    </form>
+    <form method="post" action="{% url 'dashboard:sample_content' 'remove' %}" data-confirm="Remove all items that are still marked as sample? Items you have edited are kept.">{% csrf_token %}
+      <button class="btn btn--ghost btn--danger" type="submit">{% icon 'trash-2' %} Remove all sample items</button>
+    </form>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="tools-title">
+  <h2 class="card-title" id="tools-title">Account &amp; data</h2>
+  <div class="btn-row">
+    <a class="btn btn--ghost" href="{% url 'dashboard:password_change' %}">{% icon 'key' %} Change password</a>
+    <a class="btn btn--ghost" href="{% url 'dashboard:backup' %}">{% icon 'database' %} Database backup</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+<section class="section" id="skills" aria-labelledby="skills-title" data-section="skills">
+  {% include "portfolio/partials/section_head.html" %}
+  <div class="skills-grid">
+    {% for category in skill_categories %}
+      <article class="card skill-card reveal">
+        <h3 class="card__title">{{ category.name }}</h3>
+        {% if category.description %}<p class="card__meta">{{ category.description }}</p>{% endif %}
+        {% if site.show_skill_proficiency %}
+          <ul class="skill-bars">
+            {% for skill in category.visible_skills %}
+              <li>
+                <span class="skill-bars__label">{{ skill.name }}{% if skill.is_sample and site.show_sample_badges %} <span class="pill pill--sample">Sample</span>{% endif %}</span>
+                {% if skill.proficiency is not None %}
+                  <span class="skill-bars__track" role="img" aria-label="{{ skill.name }}: {{ skill.proficiency }}%"><span class="skill-bars__fill" style="width: {{ skill.proficiency }}%"></span></span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <ul class="chips">
+            {% for skill in category.visible_skills %}
+              <li class="{% if skill.is_sample and site.show_sample_badges %}chip--sample{% endif %}"{% if skill.is_sample and site.show_sample_badges %} title="Sample — confirm or remove in the dashboard"{% endif %}>{{ skill.name }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>

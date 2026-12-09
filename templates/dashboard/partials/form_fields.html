@@ -1,0 +1,16 @@
+{% load dashboard_tags %}
+{% if form.non_field_errors %}
+  <div class="form-errors" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% for title, description, fields in form.get_fieldsets %}
+  <fieldset class="card fieldset">
+    {% if title %}<legend>{{ title }}</legend>{% endif %}
+    {% if description %}<p class="fieldset__desc">{{ description }}</p>{% endif %}
+    <div class="fieldset__grid">
+      {% for field in fields %}
+        {% include "dashboard/partials/field.html" %}
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endfor %}

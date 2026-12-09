@@ -1,0 +1,63 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags humanize %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Messages</h1>
+    <p class="page-header__desc">Messages sent through your contact form. Only you can see them.</p>
+  </div>
+  {% if unread_message_count %}
+    <form method="post" action="{% url 'dashboard:message_mark_all_read' %}">{% csrf_token %}
+      <button class="btn btn--outline" type="submit">{% icon 'check' %} Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if total_count %}
+<form class="toolbar" method="get" role="search">
+  <div class="toolbar__search">
+    <label class="sr-label" for="msg-search">Search messages</label>
+    {% icon 'search' %}
+    <input id="msg-search" type="search" name="q" value="{{ query }}" placeholder="Search name, email, subject…">
+  </div>
+  <label class="sr-label" for="msg-status">Status</label>
+  <select id="msg-status" name="status" data-autosubmit>
+    <option value="">All messages</option>
+    <option value="unread"{% if status_filter == "unread" %} selected{% endif %}>Unread</option>
+    <option value="read"{% if status_filter == "read" %} selected{% endif %}>Read</option>
+  </select>
+  <button class="btn btn--ghost btn--sm" type="submit">Apply</button>
+  {% if is_filtered %}<a class="btn btn--ghost btn--sm" href="{{ request.path }}">Clear</a>{% endif %}
+</form>
+{% endif %}
+
+{% if page.object_list %}
+<ul class="message-list card card--flush">
+  {% for msg in page.object_list %}
+    <li class="message-row{% if not msg.is_read %} is-unread{% endif %}">
+      <a class="message-row__main" href="{% url 'dashboard:message_detail' msg.pk %}">
+        <span class="message-row__from">{% if not msg.is_read %}<span class="dot" aria-hidden="true"></span><span class="sr-label">Unread:</span>{% endif %}{{ msg.name }} <span class="muted">&lt;{{ msg.email }}&gt;</span></span>
+        <span class="message-row__subject">{{ msg.subject }}{% if msg.notification_status == "failed" %} <span class="badge badge--danger" title="{{ msg.notification_error }}">Email failed</span>{% endif %}</span>
+        <span class="message-row__preview muted">{{ msg.message|truncatechars:120 }}</span>
+      </a>
+      <div class="message-row__side">
+        <time class="muted" datetime="{{ msg.created_at|date:'c' }}" title="{{ msg.created_at|date:'j M Y, H:i' }}">{{ msg.created_at|naturaltime }}</time>
+        <div class="table__actions">
+          <form method="post" action="{% url 'dashboard:message_toggle_read' msg.pk %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn--ghost btn--sm" type="submit">{% if msg.is_read %}Mark unread{% else %}Mark read{% endif %}</button>
+          </form>
+          <a class="btn btn--ghost btn--sm btn--danger" href="{% url 'dashboard:message_delete' msg.pk %}">{% icon 'trash-2' %}<span class="sr-label">Delete message from {{ msg.name }}</span></a>
+        </div>
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% include "dashboard/partials/pagination.html" %}
+{% elif is_filtered %}
+  {% include "dashboard/partials/empty.html" with icon_name="search" title="No matching messages" text="Try a different search or filter." %}
+{% else %}
+  {% include "dashboard/partials/empty.html" with icon_name="inbox" title="No messages yet" text="When someone uses the contact form on your site, their message appears here." %}
+{% endif %}
+{% endblock %}

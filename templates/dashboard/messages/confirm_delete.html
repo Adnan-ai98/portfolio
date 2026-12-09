@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+<div class="card confirm-card">
+  <span class="confirm-card__icon" aria-hidden="true">{% icon 'trash-2' %}</span>
+  <h1>Delete message?</h1>
+  <p>“{{ message_obj.subject }}” from <strong>{{ message_obj.name }}</strong> will be permanently deleted.</p>
+  <form method="post" class="btn-row">
+    {% csrf_token %}
+    <button class="btn btn--danger-solid" type="submit">Yes, delete it</button>
+    <a class="btn btn--ghost" href="{% url 'dashboard:message_detail' message_obj.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Appearance</h1>
+    <p class="page-header__desc">Colours, fonts and layout for the public site. Changes preview live on the right; nothing goes public until you save.</p>
+  </div>
+  <form method="post" action="{% url 'dashboard:appearance_reset' %}" data-confirm="Reset all appearance settings to the default navy &amp; mint theme?">
+    {% csrf_token %}
+    <button class="btn btn--ghost" type="submit">{% icon 'rotate-ccw' %} Reset to defaults</button>
+  </form>
+</div>
+
+<div class="appearance-layout">
+  <form method="post" class="cms-form appearance-form" novalidate data-appearance-form>
+    {% csrf_token %}
+
+    <section class="card fieldset" aria-labelledby="presets-title">
+      <h2 class="legend" id="presets-title">Quick presets</h2>
+      <p class="fieldset__desc">Accent presets set a matching accent for both themes. You can fine-tune any colour below.</p>
+      <div class="preset-row" role="group" aria-label="Accent presets">
+        {% for label, dark, light in accent_presets %}
+          <button type="button" class="preset" data-preset-accent data-dark="{{ dark }}" data-light="{{ light }}">
+            <span class="preset__swatch" style="background: {{ dark }}"></span>{{ label }}
+          </button>
+        {% endfor %}
+      </div>
+      <div class="preset-row" role="group" aria-label="Dark background presets">
+        {% for label, colors in background_presets %}
+          <button type="button" class="preset" data-preset-background
+                  data-bg="{{ colors.bg }}" data-surface="{{ colors.surface }}" data-border="{{ colors.border }}"
+                  data-text="{{ colors.text }}" data-text_secondary="{{ colors.text_secondary }}">
+            <span class="preset__swatch" style="background: {{ colors.bg }}; border-color: {{ colors.border }}"></span>{{ label }} background
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% include "dashboard/partials/form_fields.html" %}
+
+    <div class="form-footer form-footer--sticky">
+      <button class="btn btn--primary" type="submit">{% icon 'check' %} Save appearance</button>
+      <button class="btn btn--ghost" type="button" data-revert>Undo unsaved changes</button>
+    </div>
+  </form>
+
+  <aside class="preview-panel" aria-label="Live preview">
+    <div class="preview-panel__bar">
+      <strong>Live preview</strong>
+      <div class="segmented" role="group" aria-label="Preview colour mode">
+        <button type="button" class="is-active" data-preview-mode="dark" aria-pressed="true">Dark</button>
+        <button type="button" data-preview-mode="light" aria-pressed="false">Light</button>
+      </div>
+    </div>
+    <iframe class="preview-frame" src="{% url 'dashboard:appearance_preview' %}" title="Live preview of the public site" data-preview-frame></iframe>
+    <p class="help">The preview shows your saved content with the unsaved appearance settings.</p>
+  </aside>
+</div>
+{% endblock %}

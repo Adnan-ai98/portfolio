@@ -1,0 +1,10 @@
+{% load site_tags %}
+<footer class="site-footer">
+  <div class="site-footer__inner container">
+    <p class="site-footer__copy">&copy; {% now "Y" %} {{ profile.full_name }}.{% if site.footer_text %} <span>{{ site.footer_text }}</span>{% endif %}</p>
+    <div class="site-footer__end">
+      {% include "portfolio/partials/social_list.html" with links=social_links list_class="social-list social-list--footer" %}
+      <a class="back-to-top" href="#top">Back to top {% icon 'arrow-up' %}</a>
+    </div>
+  </div>
+</footer>

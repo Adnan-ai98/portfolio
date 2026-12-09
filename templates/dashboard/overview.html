@@ -1,0 +1,123 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags humanize %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Welcome back{% if profile.full_name %}, {{ profile.full_name|truncatewords:1|cut:"…" }}{% endif %}</h1>
+    <p class="page-header__desc">Everything on your portfolio is managed from here.</p>
+  </div>
+  <div class="btn-row btn-row--tight">
+    <a class="btn btn--primary" href="{% url 'dashboard:project_create' %}">{% icon 'plus' %} Add project</a>
+    <a class="btn btn--outline" href="{% url 'dashboard:profile' %}">{% icon 'user' %} Update profile</a>
+    <a class="btn btn--ghost" href="{% url 'dashboard:message_list' %}">{% icon 'inbox' %} Review messages</a>
+  </div>
+</div>
+
+<section class="stat-grid" aria-label="Statistics">
+  <a class="stat-card" href="{% url 'dashboard:project_list' %}">
+    <span class="stat-card__label">Projects</span>
+    <span class="stat-card__value">{{ stats.projects_total }}</span>
+    <span class="stat-card__meta">{{ stats.projects_published }} published · {{ stats.projects_draft }} draft{{ stats.projects_draft|pluralize }}</span>
+  </a>
+  <a class="stat-card" href="{% url 'dashboard:project_list' %}?status=published">
+    <span class="stat-card__label">Published projects</span>
+    <span class="stat-card__value">{{ stats.projects_published }}</span>
+    <span class="stat-card__meta">Visible to visitors</span>
+  </a>
+  <a class="stat-card" href="{% url 'dashboard:project_list' %}?status=draft">
+    <span class="stat-card__label">Draft projects</span>
+    <span class="stat-card__value">{{ stats.projects_draft }}</span>
+    <span class="stat-card__meta">Only visible to you</span>
+  </a>
+  <a class="stat-card" href="{% url 'dashboard:experience_list' %}">
+    <span class="stat-card__label">Experience</span>
+    <span class="stat-card__value">{{ stats.experience }}</span>
+    <span class="stat-card__meta">Roles &amp; internships</span>
+  </a>
+  <a class="stat-card" href="{% url 'dashboard:skills' %}">
+    <span class="stat-card__label">Skills</span>
+    <span class="stat-card__value">{{ stats.skills }}</span>
+    <span class="stat-card__meta">Across all categories</span>
+  </a>
+  <a class="stat-card{% if stats.messages_unread %} stat-card--alert{% endif %}" href="{% url 'dashboard:message_list' %}?status=unread">
+    <span class="stat-card__label">Unread messages</span>
+    <span class="stat-card__value">{{ stats.messages_unread }}</span>
+    <span class="stat-card__meta">{{ stats.messages_total }} total</span>
+  </a>
+</section>
+
+<div class="overview-grid">
+  <section class="card" aria-labelledby="checklist-title">
+    <h2 id="checklist-title" class="card-title">Launch checklist</h2>
+    <ul class="checklist">
+      {% for item in checklist %}
+        <li class="{% if item.done %}is-done{% endif %}">
+          <span class="checklist__mark" aria-hidden="true">{% if item.done %}{% icon 'check-circle' %}{% else %}{% icon 'circle' %}{% endif %}</span>
+          <a href="{{ item.url }}">{{ item.label }}</a>
+          <span class="sr-label">{% if item.done %}(done){% else %}(to do){% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if sample_total %}
+      <p class="notice notice--warning">{% icon 'alert-triangle' %} <span>{{ sample_total }} sample item{{ sample_total|pluralize }} {{ sample_total|pluralize:"is,are" }} still on your site. Edit them to make them yours, or remove them all in <a href="{% url 'dashboard:settings' %}#sample-content">Settings</a>.</span></p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="messages-title">
+    <div class="card-title-row">
+      <h2 id="messages-title" class="card-title">Recent messages</h2>
+      <a class="text-link" href="{% url 'dashboard:message_list' %}">View all</a>
+    </div>
+    {% if recent_messages %}
+      <ul class="mini-list">
+        {% for msg in recent_messages %}
+          <li>
+            <a href="{{ msg.get_dashboard_url }}" class="{% if not msg.is_read %}is-unread{% endif %}">
+              <span class="mini-list__title">{% if not msg.is_read %}<span class="dot" aria-label="Unread"></span>{% endif %}{{ msg.subject }}</span>
+              <span class="mini-list__meta">{{ msg.name }} · {{ msg.created_at|naturaltime }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No messages yet. Messages sent through your contact form will appear here.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="recent-projects-title">
+    <div class="card-title-row">
+      <h2 id="recent-projects-title" class="card-title">Recently updated projects</h2>
+      <a class="text-link" href="{% url 'dashboard:project_list' %}">All projects</a>
+    </div>
+    {% if recent_projects %}
+      <ul class="mini-list">
+        {% for project in recent_projects %}
+          <li>
+            <a href="{{ project.get_dashboard_url }}">
+              <span class="mini-list__title">{{ project.title }}</span>
+              <span class="mini-list__meta"><span class="badge {% if project.is_published %}badge--success{% else %}badge--muted{% endif %}">{{ project.get_status_display }}</span> · {{ project.updated_at|naturaltime }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {% url 'dashboard:project_create' as new_project_url %}
+      {% include "dashboard/partials/empty.html" with icon_name="layers" title="No projects yet" text="Add your first project with screenshots and a demo." action_url=new_project_url action_label="Add project" %}
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="storage-title">
+    <h2 id="storage-title" class="card-title">Library &amp; data</h2>
+    <dl class="kv">
+      <div><dt>Media files</dt><dd>{{ stats.media_count }} ({{ stats.media_bytes|filesizeformat }})</dd></div>
+      <div><dt>Education entries</dt><dd>{{ stats.education }}</dd></div>
+      <div><dt>Certifications &amp; achievements</dt><dd>{{ stats.certifications }}</dd></div>
+    </dl>
+    <div class="btn-row btn-row--tight">
+      <a class="btn btn--ghost btn--sm" href="{% url 'dashboard:media_list' %}">{% icon 'image' %} Media library</a>
+      <a class="btn btn--ghost btn--sm" href="{% url 'dashboard:backup' %}">{% icon 'database' %} Download backup</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

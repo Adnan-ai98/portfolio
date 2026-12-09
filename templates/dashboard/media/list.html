@@ -1,0 +1,73 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "dashboard/partials/page_header.html" with title="Media library" description="All uploaded images and videos. Files used by your profile, projects or settings can't be deleted until you remove them there." %}
+
+<form method="post" enctype="multipart/form-data" class="card upload-box" novalidate data-upload-progress>
+  {% csrf_token %}
+  <div class="field field--wide">
+    <label for="{{ upload_form.files.id_for_label }}">Upload files</label>
+    {{ upload_form.files }}
+    <p class="help">{{ upload_form.files.help_text }} Max {{ max_image_mb|default:"10" }} MB per image.</p>
+    {% for error in upload_form.files.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+    <div class="multi-preview" data-multi-preview-target="{{ upload_form.files.auto_id }}"></div>
+  </div>
+  <div class="form-footer">
+    <button class="btn btn--primary" type="submit">{% icon 'upload' %} Upload</button>
+    {% include "dashboard/partials/upload_progress.html" %}
+  </div>
+</form>
+
+{% if total_count %}
+<form class="toolbar" method="get" role="search" hx-get="{{ request.path }}" hx-trigger="input changed delay:350ms from:#media-search, change from:select" hx-target="#media-results" hx-select="#media-results" hx-swap="outerHTML" hx-push-url="true">
+  <div class="toolbar__search">
+    <label class="sr-label" for="media-search">Search by file name</label>
+    {% icon 'search' %}
+    <input id="media-search" type="search" name="q" value="{{ query }}" placeholder="Search by file name…">
+  </div>
+  <label class="sr-label" for="media-kind">Type</label>
+  <select id="media-kind" name="kind">
+    <option value="">All types</option>
+    <option value="image"{% if kind == "image" %} selected{% endif %}>Images</option>
+    <option value="video"{% if kind == "video" %} selected{% endif %}>Videos</option>
+  </select>
+  <label class="sr-label" for="media-usage">Usage</label>
+  <select id="media-usage" name="usage">
+    <option value="">Used and unused</option>
+    <option value="used"{% if usage == "used" %} selected{% endif %}>In use</option>
+    <option value="unused"{% if usage == "unused" %} selected{% endif %}>Not used</option>
+  </select>
+  <button class="btn btn--ghost btn--sm" type="submit">Apply</button>
+  {% if is_filtered %}<a class="btn btn--ghost btn--sm" href="{{ request.path }}">Clear</a>{% endif %}
+</form>
+{% endif %}
+
+<div id="media-results">
+{% if items %}
+  <ul class="media-grid">
+    {% for asset, in_use in items %}
+      <li class="media-tile">
+        <a href="{% url 'dashboard:media_detail' asset.pk %}" class="media-tile__link">
+          <span class="media-tile__thumb">
+            {% if asset.is_image %}<img src="{{ asset.thumb_url }}" alt="{{ asset.alt_text }}" loading="lazy">
+            {% else %}<span class="media-tile__video">{% icon 'film' %}</span>{% endif %}
+          </span>
+          <span class="media-tile__name truncate" title="{{ asset.original_name }}">{{ asset.display_name }}</span>
+          <span class="media-tile__meta">{{ asset.extension }} · {{ asset.size|filesizeformat }} · {{ asset.uploaded_at|date:"j M Y" }}</span>
+          <span class="media-tile__badges">
+            {% if in_use %}<span class="badge badge--success">In use</span>{% else %}<span class="badge badge--muted">Unused</span>{% endif %}
+            {% if asset.is_sample %}<span class="badge badge--sample">Sample</span>{% endif %}
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "dashboard/partials/pagination.html" %}
+{% elif is_filtered %}
+  {% include "dashboard/partials/empty.html" with icon_name="search" title="No matching files" text="Try a different search or filter." %}
+{% else %}
+  {% include "dashboard/partials/empty.html" with icon_name="image" title="Your media library is empty" text="Upload images and videos above, or add them directly while editing a project." %}
+{% endif %}
+</div>
+{% endblock %}

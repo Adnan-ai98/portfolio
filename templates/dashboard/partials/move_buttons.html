@@ -1,0 +1,4 @@
+{% load site_tags %}<span class="move-buttons">
+  <form method="post" action="{% url 'dashboard:'|add:name|add:'_move' pk 'up' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--ghost btn--icon" type="submit"{% if first and not page.has_previous %} disabled{% endif %} aria-label="Move up">{% icon 'chevron-up' %}</button></form>
+  <form method="post" action="{% url 'dashboard:'|add:name|add:'_move' pk 'down' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--ghost btn--icon" type="submit"{% if last and not page.has_next %} disabled{% endif %} aria-label="Move down">{% icon 'chevron-down' %}</button></form>
+</span>

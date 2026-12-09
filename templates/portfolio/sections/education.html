@@ -1,0 +1,25 @@
+{% load site_tags %}
+<section class="section" id="education" aria-labelledby="education-title" data-section="education">
+  {% include "portfolio/partials/section_head.html" %}
+  <ul class="stack-list">
+    {% for edu in education_list %}
+      <li class="card card--hover edu reveal">
+        <div class="edu__icon" aria-hidden="true">{% icon 'book-open' %}</div>
+        <div class="edu__body">
+          <div class="edu__head">
+            <h3 class="card__title">{{ edu.degree }}{% if edu.field_of_study %} in {{ edu.field_of_study }}{% endif %}</h3>
+            {% date_range edu.start_date edu.end_date edu.is_current as dates %}
+            {% if dates %}<p class="mono-meta">{{ dates }}</p>{% endif %}
+          </div>
+          <p class="card__meta">
+            {% if edu.institution_url %}<a href="{{ edu.institution_url }}" target="_blank" rel="noopener noreferrer">{{ edu.institution }}</a>{% else %}{{ edu.institution }}{% endif %}{% if edu.location %} · {{ edu.location }}{% endif %}
+            {% if edu.is_current %}<span class="pill pill--accent">In progress</span>{% endif %}
+            {% include "portfolio/partials/sample_badge.html" with item=edu %}
+          </p>
+          {% if edu.grade %}<p class="edu__grade">Grade: {{ edu.grade }}</p>{% endif %}
+          {% if edu.description %}<div class="prose prose--sm">{{ edu.description|markdown }}</div>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

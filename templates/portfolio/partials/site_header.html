@@ -1,0 +1,31 @@
+{% load site_tags %}
+<header class="site-header" data-site-header>
+  <div class="site-header__inner">
+    <a class="brand" href="{% if is_home %}#top{% else %}{% url 'portfolio:home' %}{% endif %}" aria-label="{{ profile.full_name }}, back to top">
+      <span class="brand__mark" aria-hidden="true">{{ profile.logo_text }}</span>
+      <span class="brand__name">{{ profile.full_name }}</span>
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main" data-site-nav>
+      {% if nav_sections %}
+      <ul class="site-nav__links">
+        {% for nav in nav_sections %}
+          <li><a class="site-nav__link" href="{{ nav.key|nav_href:is_home }}" data-nav-link="{{ nav.key }}">{{ nav.nav_label }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if site.resume_available %}
+        <a class="btn btn--primary site-nav__resume" href="{% url 'core:resume' %}" data-resume-link>{% icon 'download' %} Download Resume</a>
+      {% endif %}
+      {% include "portfolio/partials/social_list.html" with links=social_links list_class="social-list site-nav__social" %}
+    </nav>
+
+    <div class="site-header__tools">
+      {% include "portfolio/partials/theme_toggle.html" %}
+      <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false" data-menu-button hidden>
+        <span class="visually-hidden" data-menu-label>Open menu</span>
+        <span class="menu-button__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>

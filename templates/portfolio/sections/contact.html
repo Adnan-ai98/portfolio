@@ -1,0 +1,43 @@
+{% load site_tags %}
+<section class="section section--contact" id="contact" aria-labelledby="contact-title" data-section="contact">
+  {% include "portfolio/partials/section_head.html" %}
+  <div class="contact{% if not site.contact_form_enabled %} contact--no-form{% endif %}">
+    <div class="contact__aside reveal">
+      {% if profile.whatsapp_available %}
+        <a class="btn btn--primary btn--block contact__whatsapp" href="{{ profile.whatsapp_url }}" target="_blank" rel="noopener noreferrer" data-whatsapp-link>
+          {% icon 'message-circle' %} Chat on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      {% endif %}
+
+      <ul class="contact-methods">
+        {% if profile.email and profile.show_email %}
+          <li>
+            <a class="contact-method" href="mailto:{{ profile.email }}" data-contact-email>
+              <span class="contact-method__icon" aria-hidden="true">{% icon 'mail' %}</span>
+              <span class="contact-method__text"><span class="contact-method__label">Email</span><span class="contact-method__value">{{ profile.email }}</span></span>
+            </a>
+          </li>
+        {% endif %}
+        {% for link in social_links|in_contact %}
+          <li>
+            <a class="contact-method" href="{{ link.url }}"{% if link.is_external %} target="_blank" rel="noopener noreferrer me"{% endif %} data-contact-social="{{ link.platform }}">
+              <span class="contact-method__icon" aria-hidden="true">{% if link.icon %}{% icon link.icon %}{% else %}{% icon link.platform|social_icon %}{% endif %}</span>
+              <span class="contact-method__text"><span class="contact-method__label">{{ link.display_label }}</span><span class="contact-method__value">{{ link.url|display_url }}</span></span>
+            </a>
+          </li>
+        {% endfor %}
+        {% if profile.location %}
+          <li>
+            <div class="contact-method contact-method--static">
+              <span class="contact-method__icon" aria-hidden="true">{% icon 'map-pin' %}</span>
+              <span class="contact-method__text"><span class="contact-method__label">Location</span><span class="contact-method__value">{{ profile.location }}</span></span>
+            </div>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+    {% if site.contact_form_enabled %}
+      {% include "portfolio/partials/contact_form.html" %}
+    {% endif %}
+  </div>
+</section>

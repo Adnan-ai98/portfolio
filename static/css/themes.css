@@ -1,0 +1,105 @@
+/*
+ * Theme tokens — the single source of truth for colours, type and shape.
+ *
+ * These are the fallback defaults. From Phase 2 onward the values saved in
+ * the dashboard's Appearance module (SQLite) are injected as an inline
+ * :root / [data-theme] block that overrides these, so no template or
+ * stylesheet should hardcode a theme colour.
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0a192f;
+  --color-surface: #112240;
+  --color-surface-2: #172a45;
+  --color-text: #e6f1ff;
+  --color-text-secondary: #a8b2d1;
+  --color-text-muted: #8892b0;
+  --color-border: #233554;
+  --color-accent: #64ffda;
+  --color-accent-contrast: #0a192f;
+  --color-accent-tint: rgba(100, 255, 218, 0.1);
+  --color-danger: #ff6b81;
+  --color-success: #64ffda;
+  --color-warning: #ffd166;
+  --color-header-bg: rgba(10, 25, 47, 0.86);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef2f7;
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #556274;
+  --color-border: #d6dee8;
+  --color-accent: #0d7c66;
+  --color-accent-contrast: #ffffff;
+  --color-accent-tint: rgba(13, 124, 102, 0.1);
+  --color-danger: #c0263e;
+  --color-success: #0d7c66;
+  --color-warning: #9a6700;
+  --color-header-bg: rgba(248, 250, 252, 0.86);
+}
+
+:root {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --content-width: 1100px;
+  --radius: 6px;
+  --radius-sm: 4px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: clamp(1.75rem, 3vw, 2.25rem);
+  --fs-hero: clamp(2.5rem, 7vw, 4.5rem);
+
+  --ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --transition: 0.2s var(--ease);
+  --focus-ring: 0 0 0 3px var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition: 0s;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

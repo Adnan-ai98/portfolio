@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+<div class="card confirm-card">
+  <span class="confirm-card__icon" aria-hidden="true">{% icon 'trash-2' %}</span>
+  <h1>Delete project?</h1>
+  <p>You are about to permanently delete <strong>“{{ object }}”</strong>{% if object.is_published %}, which is currently <strong>published</strong>{% endif %}. This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if media_count %}
+      <label class="switch switch--inline">
+        <input type="checkbox" name="delete_media" value="1" checked>
+        <span class="switch__track" aria-hidden="true"></span>
+        <span class="switch__label">Also delete its {{ media_count }} image/video file{{ media_count|pluralize }} if nothing else uses them</span>
+      </label>
+    {% endif %}
+    <div class="btn-row">
+      <button class="btn btn--danger-solid" type="submit">Yes, delete project</button>
+      <a class="btn btn--ghost" href="{% url 'dashboard:project_edit' object.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

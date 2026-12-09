@@ -1,0 +1,12 @@
+{% load site_tags %}
+<div class="project-links">
+  {% if project.github_url %}
+    <a class="icon-button" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ project.title }} source code on GitHub" title="Source code">{% icon 'github' %}</a>
+  {% endif %}
+  {% if project.live_url %}
+    <a class="icon-button" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ project.title }} live demo" title="Live demo">{% icon 'external-link' %}</a>
+  {% endif %}
+  {% if project.case_study_url %}
+    <a class="icon-button" href="{{ project.case_study_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ project.title }}: {{ project.case_study_label|default:'Case study' }}" title="{{ project.case_study_label|default:'Case study' }}">{% icon 'book-open' %}</a>
+  {% endif %}
+</div>

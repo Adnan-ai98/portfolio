@@ -1,0 +1,134 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block breadcrumbs %}
+  <a href="{% url 'dashboard:overview' %}">Dashboard</a> <span aria-hidden="true">/</span>
+  <a href="{% url 'dashboard:project_list' %}">Projects</a> <span aria-hidden="true">/</span>
+  <span aria-current="page">{% if object %}{{ object }}{% else %}New project{% endif %}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if object %}{{ object.title }}{% else %}Add project{% endif %}</h1>
+    {% if object %}
+      <p class="page-header__desc">
+        <span class="badge {% if object.is_published %}badge--success{% else %}badge--muted{% endif %}">{{ object.get_status_display }}</span>
+        {% if object.is_featured %}<span class="badge badge--accent">Featured</span>{% endif %}
+        {% if object.is_sample %}<span class="badge badge--sample">Sample</span>{% endif %}
+        Last saved {{ object.updated_at|date:"j M Y, H:i" }}
+        {% if object.is_published %} · <a href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">View live page {% icon 'external-link' %}</a>{% endif %}
+      </p>
+    {% else %}
+      <p class="page-header__desc">Fill in the basics, then save as a draft or publish straight away.</p>
+    {% endif %}
+  </div>
+  {% if object %}
+    <div class="btn-row btn-row--tight">
+      <a class="btn btn--ghost" href="{% url 'dashboard:project_preview' object.pk %}" target="_blank" rel="noopener">{% icon 'eye' %} Preview</a>
+      <a class="btn btn--ghost btn--danger" href="{% url 'dashboard:project_delete' object.pk %}">{% icon 'trash-2' %} Delete</a>
+    </div>
+  {% endif %}
+</div>
+
+{% if object.is_sample %}<p class="notice notice--warning">{% icon 'alert-triangle' %} This is sample content. Saving your edits marks it as your own.</p>{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="cms-form" novalidate data-upload-progress data-project-form>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_fields.html" %}
+  <div class="form-footer form-footer--sticky">
+    {% if object.is_published %}
+      <button class="btn btn--primary" type="submit" name="_action" value="save">{% icon 'check' %} Save changes</button>
+      <button class="btn btn--outline" type="submit" name="_action" value="draft">{% icon 'eye-off' %} Save &amp; unpublish</button>
+    {% else %}
+      <button class="btn btn--primary" type="submit" name="_action" value="publish">{% icon 'upload' %} Save &amp; publish</button>
+      <button class="btn btn--outline" type="submit" name="_action" value="draft">{% icon 'save' %} Save as draft</button>
+    {% endif %}
+    <button class="btn btn--ghost" type="submit" name="_action" value="preview">{% icon 'eye' %} Save &amp; preview</button>
+    <a class="btn btn--ghost" href="{% url 'dashboard:project_list' %}">Cancel</a>
+    {% include "dashboard/partials/upload_progress.html" %}
+  </div>
+</form>
+
+<datalist id="technology-suggestions">{% for name in technology_names %}<option value="{{ name }}">{% endfor %}</datalist>
+<datalist id="category-suggestions">{% for name in category_names %}<option value="{{ name }}">{% endfor %}</datalist>
+
+{% if object %}
+<section class="card screenshots" id="screenshots" aria-labelledby="screenshots-title">
+  <div class="card-title-row">
+    <h2 class="card-title" id="screenshots-title">Screenshots <span class="muted">({{ screenshot_formset.total_form_count }})</span></h2>
+  </div>
+
+  {% if screenshot_formset.forms %}
+  <form method="post" action="{% url 'dashboard:project_screenshots' object.pk %}" enctype="multipart/form-data" novalidate data-upload-progress>
+    {% csrf_token %}
+    {{ screenshot_formset.management_form }}
+    {% if screenshot_formset.non_form_errors %}<div class="form-errors">{{ screenshot_formset.non_form_errors }}</div>{% endif %}
+    <ol class="shot-list">
+      {% for shot in screenshot_formset.forms %}
+        <li class="shot{% if shot.errors %} shot--error{% endif %}">
+          {{ shot.id }}
+          <a class="shot__thumb" href="{{ shot.instance.asset.url }}" target="_blank" rel="noopener">
+            <img src="{{ shot.instance.asset.thumb_url }}" alt="{{ shot.instance.effective_alt }}" loading="lazy" data-replace-preview="{{ shot.replace_file.auto_id }}">
+          </a>
+          <div class="shot__fields">
+            <div class="field"><label for="{{ shot.caption.id_for_label }}">Caption</label>{{ shot.caption }}{% for e in shot.caption.errors %}<p class="field__error">{{ e }}</p>{% endfor %}</div>
+            <div class="field"><label for="{{ shot.alt_text.id_for_label }}">Alt text</label>{{ shot.alt_text }}{% for e in shot.alt_text.errors %}<p class="field__error">{{ e }}</p>{% endfor %}</div>
+            <div class="field field--inline">
+              <label for="{{ shot.order.id_for_label }}">Order</label>{{ shot.order }}
+              <label class="sub-label" for="{{ shot.replace_file.id_for_label }}">Replace</label>{{ shot.replace_file }}
+              {% for e in shot.replace_file.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+            </div>
+          </div>
+          <div class="shot__actions">
+            <button class="btn btn--ghost btn--icon" type="submit" name="move" value="{{ shot.instance.pk }}:up" aria-label="Move screenshot up"{% if forloop.first %} disabled{% endif %}>{% icon 'chevron-up' %}</button>
+            <button class="btn btn--ghost btn--icon" type="submit" name="move" value="{{ shot.instance.pk }}:down" aria-label="Move screenshot down"{% if forloop.last %} disabled{% endif %}>{% icon 'chevron-down' %}</button>
+            <label class="remove-check">{{ shot.DELETE }} Remove</label>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+    <div class="form-footer">
+      <button class="btn btn--primary" type="submit">{% icon 'check' %} Save screenshots</button>
+      <label class="switch switch--inline"><input type="checkbox" name="delete_removed_files" value="1" checked><span class="switch__track" aria-hidden="true"></span><span class="switch__label">Also delete removed images from the media library if nothing else uses them</span></label>
+      {% include "dashboard/partials/upload_progress.html" %}
+    </div>
+  </form>
+  {% else %}
+    <p class="muted">No screenshots yet. Add some below; visitors see them in a gallery on the project page.</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'dashboard:project_screenshots_add' object.pk %}" enctype="multipart/form-data" class="shot-add" novalidate data-upload-progress>
+    {% csrf_token %}
+    <h3 class="sub-title">Add screenshots</h3>
+    {% if screenshot_add_form.non_field_errors %}<div class="form-errors">{% for e in screenshot_add_form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <div class="field field--wide">
+      <label for="{{ screenshot_add_form.files.id_for_label }}">Upload images (JPG, PNG, WEBP — several at once is fine)</label>
+      {{ screenshot_add_form.files }}
+      {% for e in screenshot_add_form.files.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+      <div class="multi-preview" data-multi-preview-target="{{ screenshot_add_form.files.auto_id }}"></div>
+    </div>
+    {% if library_images %}
+    <details class="library-picker">
+      <summary>…or pick existing images from the media library</summary>
+      <ul class="library-grid">
+        {% for asset in library_images %}
+          <li>
+            <label class="library-grid__item">
+              <input type="checkbox" name="add-library_assets" value="{{ asset.pk }}">
+              <img src="{{ asset.thumb_url }}" alt="" loading="lazy">
+              <span class="truncate">{{ asset.display_name }}</span>
+            </label>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    <div class="form-footer">
+      <button class="btn btn--outline" type="submit">{% icon 'plus' %} Add screenshots</button>
+      {% include "dashboard/partials/upload_progress.html" %}
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "dashboard/partials/page_header.html" with title="Sections" description="Show or hide homepage sections, rename them and change their order. The hero always comes first. Sections with no visible content are skipped automatically." %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}<div class="form-errors">{{ formset.non_form_errors }}</div>{% endif %}
+  <ol class="section-list">
+    {% for form in formset.forms %}
+      {% with section=form.instance %}
+      <li class="card section-row{% if not section.is_enabled %} is-disabled{% endif %}">
+        {{ form.id }}
+        <div class="section-row__head">
+          <div>
+            <span class="kicker">#{{ section.key }}</span>
+            <h2 class="card-title">{{ section.get_key_display }}</h2>
+          </div>
+          <div class="section-row__controls">
+            {% if not section.is_hero %}
+              <label class="switch switch--inline" for="{{ form.is_enabled.id_for_label }}">{{ form.is_enabled }}<span class="switch__track" aria-hidden="true"></span><span class="switch__label">Visible</span></label>
+              <label class="switch switch--inline" for="{{ form.show_in_nav.id_for_label }}">{{ form.show_in_nav }}<span class="switch__track" aria-hidden="true"></span><span class="switch__label">In navigation</span></label>
+              <button class="btn btn--ghost btn--icon" type="submit" name="move" value="{{ section.pk }}:up" aria-label="Move {{ section.get_key_display }} up"{% if forloop.counter <= 2 %} disabled{% endif %}>{% icon 'chevron-up' %}</button>
+              <button class="btn btn--ghost btn--icon" type="submit" name="move" value="{{ section.pk }}:down" aria-label="Move {{ section.get_key_display }} down"{% if forloop.last %} disabled{% endif %}>{% icon 'chevron-down' %}</button>
+            {% else %}
+              <span class="badge badge--muted">Always first</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="section-row__fields">
+          <div class="field"><label for="{{ form.heading.id_for_label }}">Heading</label>{{ form.heading }}{% for e in form.heading.errors %}<p class="field__error">{{ e }}</p>{% endfor %}{% if form.heading.help_text %}<p class="help">{{ form.heading.help_text }}</p>{% endif %}</div>
+          <div class="field"><label for="{{ form.nav_label.id_for_label }}">Navigation label</label>{{ form.nav_label }}{% for e in form.nav_label.errors %}<p class="field__error">{{ e }}</p>{% endfor %}</div>
+          {% if not section.is_hero %}
+            <div class="field field--wide"><label for="{{ form.intro.id_for_label }}">Short introduction (optional)</label>{{ form.intro }}{% for e in form.intro.errors %}<p class="field__error">{{ e }}</p>{% endfor %}</div>
+            <div class="field field--narrow"><label for="{{ form.order.id_for_label }}">Order</label>{{ form.order }}</div>
+          {% else %}
+            <div class="visually-hidden">{{ form.intro }}{{ form.order }}{{ form.is_enabled }}{{ form.show_in_nav }}</div>
+          {% endif %}
+        </div>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ol>
+  <div class="form-footer form-footer--sticky">
+    <button class="btn btn--primary" type="submit">{% icon 'check' %} Save sections</button>
+    <a class="btn btn--ghost" href="{% url 'portfolio:home' %}" target="_blank" rel="noopener">{% icon 'external-link' %} View site</a>
+  </div>
+</form>
+{% endblock %}

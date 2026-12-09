@@ -1,0 +1,102 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags dashboard_tags %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ viewset.plural }}</h1>
+    {% if viewset.description %}<p class="page-header__desc">{{ viewset.description }}</p>{% endif %}
+  </div>
+  <a class="btn btn--primary" href="{{ create_url }}">{% icon 'plus' %} Add {{ viewset.singular }}</a>
+</div>
+
+{% if total_count %}
+<form class="toolbar" method="get" role="search">
+  {% if viewset.search_fields %}
+  <div class="toolbar__search">
+    <label class="sr-label" for="list-search">Search {{ viewset.plural|lower }}</label>
+    {% icon 'search' %}
+    <input id="list-search" type="search" name="q" value="{{ query }}" placeholder="Search…">
+  </div>
+  {% endif %}
+  {% for flt in viewset.filters %}
+    <label class="sr-label" for="filter-{{ flt.param }}">{{ flt.label }}</label>
+    <select id="filter-{{ flt.param }}" name="{{ flt.param }}" data-autosubmit>
+      <option value="">All {{ flt.label|lower }}</option>
+      {% for value, label in flt.choices %}
+        <option value="{{ value }}"{% for k, v in active_filters.items %}{% if k == flt.param and v == value %} selected{% endif %}{% endfor %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  {% endfor %}
+  <button class="btn btn--ghost btn--sm" type="submit">Apply</button>
+  {% if is_filtered %}<a class="btn btn--ghost btn--sm" href="{{ request.path }}">Clear</a>{% endif %}
+</form>
+{% endif %}
+
+{% if rows %}
+<div class="table-wrap card card--flush">
+  <table class="table">
+    <thead>
+      <tr>
+        {% for column in viewset.columns %}<th scope="col">{{ column.label }}</th>{% endfor %}
+        {% for toggle in viewset.toggles %}<th scope="col">{{ toggle.on_label }}</th>{% endfor %}
+        <th scope="col" class="table__actions-head">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        {% with obj=row.obj %}
+        <tr>
+          {% for column, value in row.cells %}
+            <td class="cell--{{ column.kind }}"{% if column.label %} data-label="{{ column.label }}"{% endif %}>
+              {% if column.kind == "link" %}
+                <a class="row-title" href="{{ obj.get_dashboard_url }}">{{ value }}</a>
+                {% if obj.is_sample %}<span class="badge badge--sample">Sample</span>{% endif %}
+              {% elif column.kind == "thumb" %}
+                {% if value %}<img class="row-thumb" src="{{ value.thumb_url }}" alt="" width="64" height="36" loading="lazy">{% else %}<span class="row-thumb row-thumb--empty" aria-hidden="true">{% icon 'image' %}</span>{% endif %}
+              {% elif column.kind == "status" %}
+                <span class="badge {% if obj.is_published %}badge--success{% else %}badge--muted{% endif %}">{{ value }}</span>
+              {% elif column.kind == "date" %}
+                <span class="muted">{{ value|date:"j M Y, H:i" }}</span>
+              {% elif column.kind == "muted" %}
+                <span class="muted truncate">{{ value|default:"—" }}</span>
+              {% else %}
+                {{ value|default:"—" }}
+              {% endif %}
+            </td>
+          {% endfor %}
+          {% for toggle in viewset.toggles %}
+            <td data-label="{{ toggle.on_label }}">
+              <form method="post" action="{% url 'dashboard:'|add:viewset.name|add:'_toggle' obj.pk toggle.field %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% with state=obj|get_attr:toggle.field %}
+                <button type="submit" class="pill-toggle{% if state %} is-on{% endif %}" aria-pressed="{{ state|yesno:'true,false' }}"
+                        title="Click to switch to “{% if state %}{{ toggle.off_label }}{% else %}{{ toggle.on_label }}{% endif %}”">
+                  {% if state %}{{ toggle.on_label }}{% else %}{{ toggle.off_label }}{% endif %}
+                </button>
+                {% endwith %}
+              </form>
+            </td>
+          {% endfor %}
+          <td class="table__actions">
+            {% block row_actions %}{% endblock %}
+            {% if viewset.orderable %}
+              {% include "dashboard/partials/move_buttons.html" with name=viewset.name pk=obj.pk first=forloop.first last=forloop.last %}
+            {% endif %}
+            <a class="btn btn--ghost btn--sm" href="{{ obj.get_dashboard_url }}">{% icon 'edit-2' %} Edit</a>
+            <a class="btn btn--ghost btn--sm btn--danger" href="{% url 'dashboard:'|add:viewset.name|add:'_delete' obj.pk %}">{% icon 'trash-2' %}<span class="sr-label">Delete {{ obj }}</span></a>
+          </td>
+        </tr>
+        {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "dashboard/partials/pagination.html" %}
+{% elif is_filtered %}
+  {% include "dashboard/partials/empty.html" with icon_name="search" title="No matches" text="Nothing matches your search or filters." %}
+{% else %}
+  {% include "dashboard/partials/empty.html" with icon_name="plus-circle" title="Nothing here yet" text="Add your first "|add:viewset.singular|add:" to show it on your portfolio." action_url=create_url action_label="Add "|add:viewset.singular %}
+{% endif %}
+{% endblock %}

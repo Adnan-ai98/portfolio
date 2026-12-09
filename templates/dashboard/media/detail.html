@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block breadcrumbs %}
+  <a href="{% url 'dashboard:overview' %}">Dashboard</a> <span aria-hidden="true">/</span>
+  <a href="{% url 'dashboard:media_list' %}">Media library</a> <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ asset.display_name }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="truncate">{{ asset.display_name }}</h1>
+    <p class="page-header__desc">{{ asset.get_kind_display }} · {{ asset.extension }} · {{ asset.size|filesizeformat }}{% if asset.width %} · {{ asset.width }}×{{ asset.height }} px{% endif %} · uploaded {{ asset.uploaded_at|date:"j M Y, H:i" }}</p>
+  </div>
+  <div class="btn-row btn-row--tight">
+    <a class="btn btn--ghost" href="{{ asset.url }}" target="_blank" rel="noopener">{% icon 'external-link' %} Open file</a>
+    {% if usages %}
+      <button class="btn btn--ghost" type="button" disabled title="Remove it from the items listed under “Used in” first">{% icon 'lock' %} In use — can't delete</button>
+    {% else %}
+      <a class="btn btn--ghost btn--danger" href="{% url 'dashboard:media_delete' asset.pk %}">{% icon 'trash-2' %} Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="media-detail">
+  <div class="card media-detail__preview">
+    {% if asset.is_image %}
+      <img src="{{ asset.url }}" alt="{{ asset.alt_text }}">
+    {% else %}
+      <video src="{{ asset.url }}" controls preload="metadata" playsinline></video>
+    {% endif %}
+  </div>
+
+  <div class="media-detail__side">
+    <section class="card" aria-labelledby="used-title">
+      <h2 class="card-title" id="used-title">Used in</h2>
+      {% if usages %}
+        <ul class="mini-list">
+          {% for usage in usages %}
+            <li>{% if usage.url %}<a href="{{ usage.url }}">{{ usage.label }}</a>{% else %}{{ usage.label }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Not used anywhere. You can safely delete it.</p>
+      {% endif %}
+    </section>
+
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      <h2 class="card-title">Details</h2>
+      <p class="help">Original file name: {{ asset.original_name }}</p>
+      {% for field in edit_form %}{% include "dashboard/partials/field.html" with form=edit_form %}{% endfor %}
+      <button class="btn btn--primary" type="submit" name="details" value="1">{% icon 'check' %} Save details</button>
+    </form>
+
+    <form method="post" enctype="multipart/form-data" class="card" novalidate data-upload-progress>
+      {% csrf_token %}
+      <h2 class="card-title">Replace file</h2>
+      {% for field in replace_form %}{% include "dashboard/partials/field.html" with form=replace_form %}{% endfor %}
+      <div class="form-footer">
+        <button class="btn btn--outline" type="submit" name="replace" value="1">{% icon 'upload' %} Replace file</button>
+        {% include "dashboard/partials/upload_progress.html" %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

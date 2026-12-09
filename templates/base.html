@@ -1,0 +1,62 @@
+{% load static site_tags %}<!DOCTYPE html>
+<html lang="en" class="no-js nav-{{ appearance.nav_style|default:'minimal' }}"
+      data-theme="{% if appearance.default_mode == 'light' %}light{% else %}dark{% endif %}"
+      data-default-theme="{{ appearance.default_mode|default:'dark' }}"
+      data-allow-toggle="{{ appearance.allow_visitor_toggle|yesno:'on,off' }}"
+      data-animate="{{ appearance.enable_animations|yesno:'on,off' }}"
+      data-hover="{{ appearance.enable_hover_effects|yesno:'on,off' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% firstof page_title site.site_title as resolved_title %}
+  {% firstof page_description site.meta_description as resolved_description %}
+  <title>{% block title %}{{ resolved_title }}{% endblock %}</title>
+  {% block meta %}
+  <meta name="description" content="{{ resolved_description }}">
+  {% if site.meta_keywords %}<meta name="keywords" content="{{ site.meta_keywords }}">{% endif %}
+  <meta name="author" content="{{ profile.full_name }}">
+  {% if is_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  {% absolute_url request.path as canonical %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="{% if project %}article{% else %}website{% endif %}">
+  <meta property="og:site_name" content="{{ profile.full_name }}">
+  <meta property="og:title" content="{{ resolved_title }}">
+  <meta property="og:description" content="{{ resolved_description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  {% with share_image=page_image|default:site.og_image %}
+  {% if share_image %}{% absolute_url share_image.url as share_image_url %}
+  <meta property="og:image" content="{{ share_image_url }}">
+  {% if share_image.alt_text %}<meta property="og:image:alt" content="{{ share_image.alt_text }}">{% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}<meta name="twitter:card" content="summary">{% endif %}
+  {% endwith %}
+  {% if site.twitter_handle %}<meta name="twitter:site" content="{{ site.twitter_handle }}">{% endif %}
+  <meta name="twitter:title" content="{{ resolved_title }}">
+  <meta name="twitter:description" content="{{ resolved_description }}">
+  {% endblock %}
+  {% if site.favicon %}<link rel="icon" href="{{ site.favicon.url }}" type="{{ site.favicon.mime_type }}">{% else %}<link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">{% endif %}
+  <meta name="theme-color" content="{{ appearance.dark_bg|default:'#0a192f' }}">
+  <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
+  <link rel="preload" href="{% static 'fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/themes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
+  {% if appearance %}<style id="theme-vars">{{ appearance.css|safe }}</style>{% endif %}
+  <script src="{% static 'js/theme.js' %}"></script>
+  <script src="{% static 'js/vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/portfolio.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% if is_preview %}
+    <div class="preview-banner" role="status">{% icon 'eye' %} {% block preview_text %}Preview — this is how the page looks to visitors.{% endblock %}</div>
+  {% endif %}
+  <div id="top"></div>
+  {% include "portfolio/partials/site_header.html" %}
+  <main id="main" class="main container" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "portfolio/partials/footer.html" %}
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

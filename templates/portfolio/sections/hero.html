@@ -1,0 +1,33 @@
+{% load site_tags %}
+<section class="hero{% if profile.profile_image and profile.show_image_in_hero %} hero--with-image{% endif %}" id="hero" aria-labelledby="hero-name" data-section="hero">
+  <div class="hero__content">
+    <p class="hero__eyebrow">{{ profile.title }}</p>
+    <h1 class="hero__name" id="hero-name">{{ profile.full_name }}</h1>
+    {% if profile.headline %}<p class="hero__headline">{{ profile.headline }}</p>{% endif %}
+    {% if profile.intro %}<p class="hero__intro">{{ profile.intro }}</p>{% endif %}
+
+    {% if profile.show_availability and profile.availability_label %}
+      <p class="availability"><span class="availability__dot" aria-hidden="true"></span>{{ profile.availability_label }}</p>
+    {% endif %}
+
+    {% if profile.primary_cta_label and profile.primary_cta_url or profile.secondary_cta_label and profile.secondary_cta_url %}
+    <div class="hero__actions">
+      {% if profile.primary_cta_label and profile.primary_cta_url %}
+        <a class="btn btn--primary" href="{{ profile.primary_cta_url }}">{{ profile.primary_cta_label }} {% icon 'arrow-right' %}</a>
+      {% endif %}
+      {% if profile.secondary_cta_label and profile.secondary_cta_url %}
+        <a class="btn btn--outline" href="{{ profile.secondary_cta_url }}">{{ profile.secondary_cta_label }}</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% include "portfolio/partials/social_list.html" with links=social_links list_class="social-list social-list--hero" hero_only=True %}
+  </div>
+
+  {% if profile.profile_image and profile.show_image_in_hero %}
+    <figure class="hero__portrait">
+      <img src="{{ profile.profile_image.url }}" alt="{{ profile.profile_image.alt_text|default:profile.full_name }}"
+           width="{{ profile.profile_image.width }}" height="{{ profile.profile_image.height }}" fetchpriority="high" decoding="async">
+    </figure>
+  {% endif %}
+</section>

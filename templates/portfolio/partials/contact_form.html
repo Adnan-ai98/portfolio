@@ -1,0 +1,37 @@
+{% load site_tags %}
+<div class="contact-form card" id="contact-form">
+  {% if contact_success %}
+    <div class="alert alert--success" role="status" tabindex="-1" data-autofocus>{% icon 'check-circle' %} <span>{{ site.contact_success_message }}</span></div>
+  {% endif %}
+  {% for message in messages %}{% if 'contact' in message.tags %}
+    <div class="alert alert--success" role="status" tabindex="-1" data-autofocus>{% icon 'check-circle' %} <span>{{ message }}</span></div>
+  {% endif %}{% endfor %}
+
+  <form method="post" action="{% url 'contact:submit' %}" class="form"
+        hx-post="{% url 'contact:submit' %}" hx-target="#contact-form" hx-swap="outerHTML"
+        hx-disabled-elt="find button[type=submit]" data-contact-form>
+    {% csrf_token %}
+    {% if contact_form.non_field_errors %}
+      <div class="alert alert--error" role="alert">{% icon 'alert-circle' %} <span>{{ contact_form.non_field_errors.0 }}</span></div>
+    {% endif %}
+    <div class="form-grid">
+      {% include "portfolio/partials/form_field.html" with field=contact_form.name %}
+      {% include "portfolio/partials/form_field.html" with field=contact_form.email %}
+    </div>
+    {% include "portfolio/partials/form_field.html" with field=contact_form.subject %}
+    {% include "portfolio/partials/form_field.html" with field=contact_form.message %}
+    <div class="hp" aria-hidden="true">
+      <label for="{{ contact_form.website.id_for_label }}">{{ contact_form.website.label }}</label>
+      {{ contact_form.website }}
+    </div>
+    {{ contact_form.form_token }}
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">
+        <span class="btn__label">Send message</span>
+        <span class="btn__busy">Sending…</span>
+        {% icon 'send' %}
+      </button>
+      <p class="form-note">Messages are stored privately and only visible to me.</p>
+    </div>
+  </form>
+</div>

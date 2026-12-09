@@ -1,0 +1,17 @@
+{% extends "dashboard/crud/list.html" %}
+{% load site_tags %}
+
+{% block row_actions %}
+  <a class="btn btn--ghost btn--sm" href="{% url 'dashboard:project_preview' obj.pk %}" target="_blank" rel="noopener">{% icon 'eye' %} Preview</a>
+  <form method="post" action="{% url 'dashboard:project_status' obj.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if obj.is_published %}
+      <input type="hidden" name="status" value="draft">
+      <button class="btn btn--ghost btn--sm" type="submit">{% icon 'eye-off' %} Unpublish</button>
+    {% else %}
+      <input type="hidden" name="status" value="published">
+      <button class="btn btn--outline btn--sm" type="submit">{% icon 'upload' %} Publish</button>
+    {% endif %}
+  </form>
+{% endblock %}

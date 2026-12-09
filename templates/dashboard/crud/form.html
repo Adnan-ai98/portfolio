@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block breadcrumbs %}
+  <a href="{% url 'dashboard:overview' %}">Dashboard</a> <span aria-hidden="true">/</span>
+  <a href="{{ list_url }}">{{ viewset.plural }}</a> <span aria-hidden="true">/</span>
+  <span aria-current="page">{% if object %}{{ object }}{% else %}New{% endif %}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ page_title|capfirst }}</h1>
+    {% if object.is_sample %}<p class="notice notice--warning">{% icon 'alert-triangle' %} This is sample content. Saving your edits marks it as your own.</p>{% endif %}
+  </div>
+  {% if object %}<a class="btn btn--ghost btn--danger" href="{% url 'dashboard:'|add:viewset.name|add:'_delete' object.pk %}">{% icon 'trash-2' %} Delete</a>{% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="cms-form" novalidate data-upload-progress>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_fields.html" %}
+  {% block extra_fields %}{% endblock %}
+  <div class="form-footer">
+    <button class="btn btn--primary" type="submit">{% icon 'check' %} Save</button>
+    <button class="btn btn--outline" type="submit" name="_continue" value="1">Save and keep editing</button>
+    {% if not object %}<button class="btn btn--ghost" type="submit" name="_addanother" value="1">Save and add another</button>{% endif %}
+    <a class="btn btn--ghost" href="{{ list_url }}">Cancel</a>
+    {% include "dashboard/partials/upload_progress.html" %}
+  </div>
+</form>
+{% if technology_names %}<datalist id="technology-suggestions">{% for name in technology_names %}<option value="{{ name }}">{% endfor %}</datalist>{% endif %}
+{% endblock %}

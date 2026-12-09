@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# SQLite database (created by `python manage.py migrate`) + WAL side files
+db.sqlite3
+db.sqlite3-wal
+db.sqlite3-shm
+db.sqlite3-journal
+*.sqlite3
+backups/
+
+# User uploads (keep folder skeleton only)
+media/*
+!media/profile/
+!media/projects/
+!media/videos/
+!media/resume/
+!media/site/
+media/profile/*
+media/projects/*
+media/videos/*
+media/resume/*
+media/site/*
+!media/*/.gitkeep
+
+# collectstatic output
+staticfiles/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,1 @@
+{% load site_tags dashboard_tags %}{% url url_name as link_url %}<li><a href="{{ link_url }}"{% if request.path|startswith:link_url %} aria-current="page"{% endif %}>{% icon icon_name %} <span>{{ label }}</span>{% if badge %}<span class="nav-badge" aria-label="{{ badge }} unread">{{ badge }}</span>{% endif %}</a></li>

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block preview_text %}Preview of “{{ project.title }}” ({{ project.get_status_display|lower }}). {% if not project.is_published %}Visitors cannot see this page until it is published.{% endif %}{% endblock %}
+
+{% block content %}
+<article class="project-detail" aria-labelledby="project-title">
+  <nav class="back-link-row" aria-label="Breadcrumb">
+    <a class="text-link text-link--back" href="{% url 'portfolio:home' %}#projects">{% icon 'arrow-left' %} All projects</a>
+  </nav>
+
+  <header class="project-header">
+    <p class="kicker">{{ project.category|default:"Project" }}{% if project.project_date %} · {{ project.project_date|date:"F Y" }}{% endif %}</p>
+    <h1 class="project-title" id="project-title">{{ project.title }}</h1>
+    {% include "portfolio/partials/sample_badge.html" with item=project %}
+    <p class="lead">{{ project.summary }}</p>
+    {% include "portfolio/partials/tags.html" with technologies=project.technologies.all %}
+
+    {% if project.github_url or project.live_url or project.case_study_url %}
+    <div class="btn-row">
+      {% if project.live_url %}<a class="btn btn--primary" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">{% icon 'external-link' %} Live demo</a>{% endif %}
+      {% if project.github_url %}<a class="btn btn--outline" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">{% icon 'github' %} Source code</a>{% endif %}
+      {% if project.case_study_url %}<a class="btn btn--outline" href="{{ project.case_study_url }}" target="_blank" rel="noopener noreferrer">{% icon 'book-open' %} {{ project.case_study_label|default:"Case study" }}</a>{% endif %}
+    </div>
+    {% endif %}
+  </header>
+
+  {% with sections=project.detail_sections %}
+  {% if sections %}
+    <nav class="section-tabs" aria-label="Project sections" data-section-tabs>
+      <ul class="section-tabs__list">
+        {% for section in sections %}
+          <li>
+            <a class="section-tabs__link" href="#{{ section.anchor }}" data-section-tab="{{ section.anchor }}">
+              <span class="section-tabs__num" aria-hidden="true">{{ section.number }}</span>{{ section.title }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+
+  {% if project.cover %}
+    <figure class="project-cover">
+      <img src="{{ project.cover.url }}" srcset="{{ project.cover.thumb_url }} 800w, {{ project.cover.url }} {{ project.cover.width|default:1600 }}w"
+           sizes="(min-width: 1200px) 1120px, 100vw"
+           alt="{{ project.cover.alt_text|default:'' }}" width="{{ project.cover.width|default:1600 }}" height="{{ project.cover.height|default:900 }}"
+           fetchpriority="high" decoding="async">
+    </figure>
+  {% endif %}
+
+  {% if sections %}
+    <div class="case-study">
+      {% for section in sections %}
+        <section class="case-section" id="{{ section.anchor }}" aria-labelledby="{{ section.anchor }}-title" data-case-section="{{ section.anchor }}">
+          <h2 class="case-section__title" id="{{ section.anchor }}-title"><span class="case-section__num">{{ section.number }}.</span> {{ section.title }}</h2>
+          <div class="prose case-section__body">{{ section.text|markdown }}</div>
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
+
+  {% if project.has_video %}
+    <section class="project-block" aria-labelledby="video-title">
+      <h2 class="project-block__title" id="video-title">Demo video</h2>
+      {% if project.video_type == "local" %}
+        <video class="video-player" controls preload="metadata" playsinline
+               {% if project.video_poster %}poster="{{ project.video_poster.url }}"{% endif %}>
+          <source src="{{ project.video.url }}" type="video/mp4">
+          Your browser cannot play this video. <a href="{{ project.video.url }}">Download the MP4</a>.
+        </video>
+      {% else %}
+        <div class="video-embed">
+          <iframe src="{{ project.video_embed_url }}" title="{{ project.title }} demo video" loading="lazy"
+                  allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"></iframe>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+
+  {% with images=project.images.all %}
+  {% if images %}
+    <section class="project-block" aria-labelledby="gallery-title">
+      <h2 class="project-block__title" id="gallery-title">Screenshots <span class="count">({{ images|length }})</span></h2>
+      <ul class="gallery" data-gallery>
+        {% for image in images %}
+          <li>
+            <figure>
+              <a class="gallery__item" href="{{ image.asset.url }}" data-gallery-item data-index="{{ forloop.counter0 }}"
+                 data-caption="{{ image.caption }}" data-alt="{{ image.effective_alt }}">
+                <img src="{{ image.asset.thumb_url }}" alt="{{ image.effective_alt }}" loading="lazy" decoding="async"
+                     width="{{ image.asset.width|default:800 }}" height="{{ image.asset.height|default:450 }}">
+                <span class="gallery__zoom" aria-hidden="true">{% icon 'maximize-2' %}</span>
+              </a>
+              {% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}
+            </figure>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <dialog class="lightbox" data-lightbox aria-label="Screenshot viewer">
+      <div class="lightbox__inner">
+        <figure class="lightbox__figure">
+          <img data-lightbox-image alt="">
+          <figcaption data-lightbox-caption></figcaption>
+        </figure>
+        <p class="lightbox__count" data-lightbox-count aria-live="polite"></p>
+        <button class="lightbox__btn lightbox__btn--prev icon-button" type="button" data-lightbox-prev aria-label="Previous screenshot">{% icon 'chevron-left' %}</button>
+        <button class="lightbox__btn lightbox__btn--next icon-button" type="button" data-lightbox-next aria-label="Next screenshot">{% icon 'chevron-right' %}</button>
+        <button class="lightbox__close icon-button" type="button" data-lightbox-close aria-label="Close viewer">{% icon 'x' %}</button>
+      </div>
+    </dialog>
+  {% endif %}
+  {% endwith %}
+
+  {% if related %}
+    <section class="project-block" aria-labelledby="related-title">
+      <h2 class="project-block__title" id="related-title">Related projects</h2>
+      <ul class="project-grid">
+        {% for project in related %}<li>{% include "portfolio/partials/project_card.html" %}</li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</article>
+{% endblock %}

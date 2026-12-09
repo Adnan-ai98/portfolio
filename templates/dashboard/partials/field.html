@@ -1,0 +1,39 @@
+{% load dashboard_tags %}
+{% if field.is_hidden %}{{ field }}{% else %}
+{% with wt=field.widget_type %}
+<div class="field field--{{ wt }}{% if field.errors %} field--error{% endif %}{% if wt == 'textarea' or wt == 'richtextarea' or wt == 'mediaselect' or wt == 'radioselect' or wt == 'multiplefile' %} field--wide{% endif %}" data-field="{{ field.name }}">
+  {% if wt == "checkbox" %}
+    <label class="switch" for="{{ field.id_for_label }}">
+      {{ field }}
+      <span class="switch__track" aria-hidden="true"></span>
+      <span class="switch__label">{{ field.label }}</span>
+    </label>
+  {% elif wt == "mediaselect" %}
+    {% upload_companion form field as companion %}
+    <span class="field__label" id="{{ field.auto_id }}_label">{{ field.label|capfirst }}</span>
+    <div class="media-picker" data-media-picker>
+      <div class="media-picker__preview" data-media-preview>
+        <img alt="" data-preview-img hidden>
+        <video muted playsinline data-preview-video hidden></video>
+        <span class="media-picker__empty" data-preview-empty>No file selected</span>
+      </div>
+      <div class="media-picker__controls">
+        <label class="sr-label" for="{{ field.id_for_label }}">Choose from media library</label>
+        {{ field }}
+        {% if companion %}
+          <label class="sub-label" for="{{ companion.id_for_label }}">{{ companion.label }}</label>
+          {{ companion }}
+          {% if companion.help_text %}<p class="help">{{ companion.help_text }}</p>{% endif %}
+          {% for error in companion.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label|capfirst }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text and wt != "mediaselect" %}<p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="field__error" id="{{ field.auto_id }}_error">{{ error }}</p>{% endfor %}
+</div>
+{% endwith %}
+{% endif %}

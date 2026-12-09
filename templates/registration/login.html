@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block title %}Sign in{% endblock %}
+
+{% block layout %}
+<main id="main" class="auth-wrap">
+  <div class="card auth-card">
+    <span class="dash-brand__mark auth-card__mark" aria-hidden="true">{{ profile.logo_text|default:"CMS" }}</span>
+    <h1>Sign in to the dashboard</h1>
+    <p class="lead">Staff accounts only.</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-errors" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% for error in form.username.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        {% for error in form.password.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+    </form>
+
+    <a class="back" href="{% url 'portfolio:home' %}">&larr; Back to site</a>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Too many attempts{% endblock %}
+
+{% block layout %}
+<main id="main" class="auth-wrap">
+  <div class="card auth-card" role="alert">
+    <h1>Too many sign-in attempts</h1>
+    <p class="lead">For security, sign-in for this account has been paused temporarily. Please wait a few minutes and try again.</p>
+    <a class="back" href="{% url 'portfolio:home' %}">&larr; Back to site</a>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load site_tags %}
+<section class="section" id="about" aria-labelledby="about-title" data-section="about">
+  {% include "portfolio/partials/section_head.html" %}
+  <div class="about{% if profile.about_image %} about--with-image{% endif %}">
+    <div class="prose reveal">{{ profile.about|markdown }}</div>
+    {% if profile.about_image %}
+      <figure class="about__image reveal">
+        <img src="{{ profile.about_image.url }}" alt="{{ profile.about_image.alt_text|default:profile.full_name }}"
+             width="{{ profile.about_image.width }}" height="{{ profile.about_image.height }}" loading="lazy" decoding="async">
+      </figure>
+    {% endif %}
+  </div>
+</section>

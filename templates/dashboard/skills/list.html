@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Skills</h1>
+    <p class="page-header__desc">Group skills into categories. Proficiency bars are {% if show_proficiency %}<strong>on</strong>{% else %}<strong>off</strong>{% endif %} (change in <a href="{% url 'dashboard:settings' %}">Settings</a>).</p>
+  </div>
+  <div class="btn-row btn-row--tight">
+    <a class="btn btn--primary" href="{% url 'dashboard:skillcategory_create' %}">{% icon 'plus' %} Add category</a>
+    {% if categories %}<a class="btn btn--outline" href="{% url 'dashboard:skill_create' %}">{% icon 'plus' %} Add skill</a>{% endif %}
+  </div>
+</div>
+
+{% for category in categories %}
+<section class="card category-block" aria-labelledby="cat-{{ category.pk }}">
+  <div class="category-block__head">
+    <div>
+      <h2 class="card-title" id="cat-{{ category.pk }}">{{ category.name }} {% if category.is_sample %}<span class="badge badge--sample">Sample</span>{% endif %}</h2>
+      {% if category.description %}<p class="muted">{{ category.description }}</p>{% endif %}
+    </div>
+    <div class="table__actions">
+      <form method="post" action="{% url 'dashboard:skillcategory_toggle' category.pk 'is_visible' %}">{% csrf_token %}
+        <button class="pill-toggle{% if category.is_visible %} is-on{% endif %}" type="submit" aria-pressed="{{ category.is_visible|yesno:'true,false' }}">{% if category.is_visible %}Visible{% else %}Hidden{% endif %}</button>
+      </form>
+      {% include "dashboard/partials/move_buttons.html" with name="skillcategory" pk=category.pk first=forloop.first last=forloop.last %}
+      <a class="btn btn--ghost btn--sm" href="{% url 'dashboard:skillcategory_edit' category.pk %}">{% icon 'edit-2' %} Edit</a>
+      <a class="btn btn--ghost btn--sm btn--danger" href="{% url 'dashboard:skillcategory_delete' category.pk %}">{% icon 'trash-2' %}<span class="sr-label">Delete category {{ category.name }}</span></a>
+    </div>
+  </div>
+
+  {% with skills=category.skills.all %}
+  {% if skills %}
+  <div class="table-wrap">
+    <table class="table table--compact">
+      <thead><tr><th scope="col">Skill</th><th scope="col">Proficiency</th><th scope="col">Visible</th><th scope="col" class="table__actions-head">Actions</th></tr></thead>
+      <tbody>
+        {% for skill in skills %}
+          <tr>
+            <td data-label="Skill"><a class="row-title" href="{% url 'dashboard:skill_edit' skill.pk %}">{{ skill.name }}</a>{% if skill.is_sample %} <span class="badge badge--sample">Sample</span>{% endif %}</td>
+            <td data-label="Proficiency"><span class="muted">{% if skill.proficiency is not None %}{{ skill.proficiency }}%{% else %}—{% endif %}</span></td>
+            <td data-label="Visible">
+              <form method="post" action="{% url 'dashboard:skill_toggle' skill.pk 'is_visible' %}">{% csrf_token %}
+                <button class="pill-toggle{% if skill.is_visible %} is-on{% endif %}" type="submit" aria-pressed="{{ skill.is_visible|yesno:'true,false' }}">{% if skill.is_visible %}Visible{% else %}Hidden{% endif %}</button>
+              </form>
+            </td>
+            <td class="table__actions">
+              {% include "dashboard/partials/move_buttons.html" with name="skill" pk=skill.pk first=forloop.first last=forloop.last %}
+              <a class="btn btn--ghost btn--sm" href="{% url 'dashboard:skill_edit' skill.pk %}">{% icon 'edit-2' %} Edit</a>
+              <a class="btn btn--ghost btn--sm btn--danger" href="{% url 'dashboard:skill_delete' skill.pk %}">{% icon 'trash-2' %}<span class="sr-label">Delete {{ skill.name }}</span></a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No skills in this category yet.</p>
+  {% endif %}
+  {% endwith %}
+  <a class="btn btn--ghost btn--sm" href="{% url 'dashboard:skill_create' %}?category={{ category.pk }}">{% icon 'plus' %} Add skill to {{ category.name }}</a>
+</section>
+{% empty %}
+  {% url 'dashboard:skillcategory_create' as new_cat %}
+  {% include "dashboard/partials/empty.html" with icon_name="cpu" title="No skill categories yet" text="Create a category such as “Generative AI”, then add skills to it." action_url=new_cat action_label="Add category" %}
+{% endfor %}
+{% endblock %}

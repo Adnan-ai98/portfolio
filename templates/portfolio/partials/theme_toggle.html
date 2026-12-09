@@ -1,0 +1,5 @@
+{% load site_tags %}{% if appearance.allow_visitor_toggle %}
+<button class="theme-toggle icon-button" type="button" data-theme-toggle hidden aria-label="Switch colour theme">
+  <span class="theme-toggle__sun">{% icon 'sun' %}</span>
+  <span class="theme-toggle__moon">{% icon 'moon' %}</span>
+</button>{% endif %}
